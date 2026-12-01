@@ -1,0 +1,50 @@
+"""Course 15 validator — foundation stage (11 checks).
+
+Run from the repo root:  python3 validate.py
+Exit code 0 and 'OVERALL: PASS' mean every check passed.
+Later lessons extend this file; the check count grows per lesson.
+"""
+import sys
+
+import doccommon as d
+
+FINGERPRINT = "ee17b0abd7b39eeb1f8de0ff2713e95ed528cf935f70e4283fea85bd15c8529e"
+
+checks = 0
+failures = 0
+
+
+def check(name, ok):
+    global checks, failures
+    checks += 1
+    if not ok:
+        failures += 1
+    print(("PASS" if ok else "FAIL"), "-", name)
+
+
+check("corpus holds 96 documents", len(d.CASES) == 96)
+check("golden 64 / held-back 32, disjoint",
+      len(d.GOLDEN) == 64 and len(d.HELD_BACK) == 32
+      and not ({c["id"] for c in d.GOLDEN} & {c["id"] for c in d.HELD_BACK}))
+check("8 document types x 12 each",
+      all(sum(1 for c in d.CASES if c["doc_type"] == t) == 12 for t in d.DOC_TYPES))
+check("quality rotation even (24 each)",
+      all(sum(1 for c in d.CASES if c["quality"] == q) == 24 for q in d.QUALITIES))
+check("channel rotation even (24 each)",
+      all(sum(1 for c in d.CASES if c["channel"] == ch) == 24 for ch in d.CHANNELS))
+check("must-review 24 total, 16 golden",
+      sum(1 for c in d.CASES if c["must_review"]) == 24
+      and sum(1 for c in d.GOLDEN if c["must_review"]) == 16)
+check("frozen fingerprint matches", d.fingerprint() == FINGERPRINT)
+ta = d.expected_accuracy(d.GOLDEN, d.TEMPLATE_RATES)
+check("template-only golden field accuracy ~0.655", abs(ta - 0.655) < 0.01)
+ea = d.expected_accuracy(d.GOLDEN, d.ENGINEERED_RATES)
+check("engineered golden field accuracy ~0.925", abs(ea - 0.925) < 0.01)
+check("engineered beats template on the golden set", ea > ta)
+check("template routes 0 to review; engineered routes all 16 golden must-review",
+      d.routed_to_review(d.GOLDEN, "template") == 0
+      and d.routed_to_review(d.GOLDEN, "engineered") == 16)
+
+print(f"CHECKS {checks}, FAILURES {failures}")
+print("OVERALL:", "PASS" if failures == 0 else "FAIL")
+sys.exit(0 if failures == 0 else 1)
