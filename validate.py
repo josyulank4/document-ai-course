@@ -1,4 +1,4 @@
-"""Course 15 validator — foundation + Lessons 7 and 11 (19 checks).
+"""Course 15 validator — foundation + Lessons 7, 11 and 15 (25 checks).
 
 Run from the repo root:  python3 validate.py
 Exit code 0 and 'OVERALL: PASS' mean every check passed.
@@ -74,6 +74,25 @@ check("lesson11 every must-review document reaches a human",
       all(r["review"] for r in _rows if r["case"]["must_review"]))
 check("docpipe main runs clean", p.main([]) == 0 and p.main(["--show"]) == 0)
 
+
+import lesson15.ocrbench as ob
+
+_sc = ob.score(d.GOLDEN)
+check("lesson15 bench grades all four conditions, 16 documents each",
+      all(_sc[q]["docs"] == 16 for q in ob.CONDITIONS))
+check("lesson15 character accuracy falls with damage, clean to stamped",
+      _sc["clean"]["char_acc"] > _sc["skewed"]["char_acc"]
+      > _sc["faded"]["char_acc"] > _sc["stamped"]["char_acc"])
+_cal = {b["label"]: b for b in ob.calibrate(d.GOLDEN)}
+check("lesson15 top confidence bucket is honest (accuracy inside its label)",
+      _cal["0.90-1.00"]["acc"] >= 0.90)
+check("lesson15 bottom bucket flatters itself (accuracy below its floor)",
+      _cal["0.70-0.80"]["acc"] < 0.70)
+_rp = ob.repair(d.GOLDEN)
+check("lesson15 deskew pays on skewed; enhancement does not pay on faded",
+      _rp["skewed"]["after"] < _rp["skewed"]["before"] * 0.5
+      and _rp["faded"]["after"] >= _rp["faded"]["before"])
+check("ocrbench main runs clean", ob.main([]) == 0 and ob.main(["--show"]) == 0)
 
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
