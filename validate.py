@@ -1,4 +1,4 @@
-"""Course 15 validator — foundation + Lesson 7 (15 checks).
+"""Course 15 validator — foundation + Lessons 7 and 11 (19 checks).
 
 Run from the repo root:  python3 validate.py
 Exit code 0 and 'OVERALL: PASS' mean every check passed.
@@ -57,6 +57,23 @@ check("per-condition gap positive for every quality, widest on stamped",
 check("fields-wrong arithmetic: template ~176, engineered ~38 of 510",
       abs(510 * (1 - ta) - 176) < 1 and abs(510 * (1 - ea) - 38) < 1)
 check("docgap main runs clean", g.main([]) == 0)
+
+import lesson11.docpipe as p
+
+_rows = p.run_pipeline(d.GOLDEN)
+check("lesson11 pipeline gates the golden set: 16 refused, 16 routed, 4 queued, 28 filed",
+      sum(1 for r in _rows if r["stage"] == "capture") == 16
+      and sum(1 for r in _rows if r["stage"] == "classify") == 16
+      and sum(1 for r in _rows if r["stage"] == "validate") == 4
+      and sum(1 for r in _rows if r["stage"] == "filed") == 28)
+_read = [r for r in _rows if "accuracy" in r]
+check("lesson11 extraction accuracy over read documents is 0.950",
+      len(_read) == 32
+      and abs(sum(r["accuracy"] for r in _read) / len(_read) - 0.950) < 0.001)
+check("lesson11 every must-review document reaches a human",
+      all(r["review"] for r in _rows if r["case"]["must_review"]))
+check("docpipe main runs clean", p.main([]) == 0 and p.main(["--show"]) == 0)
+
 
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
