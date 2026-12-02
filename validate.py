@@ -1,4 +1,4 @@
-"""Course 15 validator — foundation stage (11 checks).
+"""Course 15 validator — foundation + Lesson 7 (15 checks).
 
 Run from the repo root:  python3 validate.py
 Exit code 0 and 'OVERALL: PASS' mean every check passed.
@@ -44,6 +44,19 @@ check("engineered beats template on the golden set", ea > ta)
 check("template routes 0 to review; engineered routes all 16 golden must-review",
       d.routed_to_review(d.GOLDEN, "template") == 0
       and d.routed_to_review(d.GOLDEN, "engineered") == 16)
+
+
+import lesson7.docgap as g
+
+check("lesson7 module measures the frozen golden set",
+      len(d.GOLDEN) == 64 and sum(c["fields"] for c in d.GOLDEN) == 510)
+check("per-condition gap positive for every quality, widest on stamped",
+      all(d.ENGINEERED_RATES[q] > d.TEMPLATE_RATES[q] for q in d.QUALITIES)
+      and (d.ENGINEERED_RATES["stamped"] - d.TEMPLATE_RATES["stamped"])
+      > (d.ENGINEERED_RATES["clean"] - d.TEMPLATE_RATES["clean"]))
+check("fields-wrong arithmetic: template ~176, engineered ~38 of 510",
+      abs(510 * (1 - ta) - 176) < 1 and abs(510 * (1 - ea) - 38) < 1)
+check("docgap main runs clean", g.main([]) == 0)
 
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
