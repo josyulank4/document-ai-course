@@ -166,6 +166,33 @@ check("lesson27 field-bar fires often and decides nothing",
                   for j in _judged))
 check("rulecheck main runs clean", rc.main([]) == 0 and rc.main(["--show"]) == 0)
 
+
+import lesson31.layoutlab as ll
+
+_ll = ll.read_all(d.GOLDEN)
+check("lesson31 layout reader lays out the golden 64 and their 510 fields",
+      _ll["documents"] == 64 and _ll["fields"] == 510
+      and _ll["two_column_docs"] == 36)
+check("lesson31 anchors degrade with condition, stamped worst",
+      _ll["anchors_by_quality"]["clean"] > _ll["anchors_by_quality"]["skewed"]
+      > _ll["anchors_by_quality"]["faded"]
+      > _ll["anchors_by_quality"]["stamped"])
+check("lesson31 naive reader places under half and misplaces silently",
+      _ll["naive_placed"] / _ll["fields"] < 0.5
+      and _ll["naive_placed"] + 271 == _ll["fields"])
+check("lesson31 engineered reader places about nine in ten",
+      0.85 < _ll["eng_placed"] / _ll["fields"] < 0.95
+      and _ll["eng_placed"] + _ll["unplaced"] == _ll["fields"])
+check("lesson31 naive order inverts on two-column forms",
+      _ll["inversions"] > 100
+      and all(x["inversions"] == 0 for x in _ll["docs"]
+              if x["case"]["doc_type"] not in ll.COLUMN_TYPES))
+check("lesson31 layout doubt routes whole documents to a human",
+      _ll["routed"] == 13
+      and all(x["routed"] == (x["confidence"] < ll.LAYOUT_BAR)
+              for x in _ll["docs"]))
+check("layoutlab main runs clean", ll.main([]) == 0 and ll.main(["--show"]) == 0)
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
