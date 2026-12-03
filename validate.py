@@ -1,4 +1,4 @@
-"""Course 15 validator — foundation + Lessons 7, 11, 15 and 19 (30 checks).
+"""Course 15 validator — foundation + Lessons 7, 11, 15, 19 and 23 (36 checks).
 
 Run from the repo root:  python3 validate.py
 Exit code 0 and 'OVERALL: PASS' mean every check passed.
@@ -110,6 +110,31 @@ check("lesson19 confusions concentrate in the named partner pairs",
       _partner_wrong > _other_wrong
       and all(rl.PARTNER[t] == dd for _, t, dd in _rr["heavy"][:2]))
 check("routelab main runs clean", rl.main([]) == 0 and rl.main(["--show"]) == 0)
+
+
+import lesson23.extractwire as ew
+
+_ex = ew.extract_all(d.GOLDEN)
+check("lesson23 extractor sees exactly the pipeline's 32 survivors",
+      len(_ex["docs"]) == 32)
+_fields = [f for _doc in _ex["docs"] for f in _doc["fields"]]
+_present = [f for f in _fields if f["state"] == "present"]
+_correct = [f for f in _present if f["correct"]]
+check("lesson23 delivered field accuracy trails the stage's claim",
+      0.90 < len(_correct) / len(_present) < _ex["claimed"])
+check("lesson23 field states sum to the fields attempted",
+      len(_fields) == sum(1 for _doc in _ex["docs"]
+                          for _ in _doc["fields"])
+      and {f["state"] for f in _fields}
+      == {"present", "missing", "empty", "illegible"})
+_tabs = [_doc["table"] for _doc in _ex["docs"] if "table" in _doc]
+check("lesson23 row recall is high but not perfect",
+      0.90 < sum(len(t["rows"]) for t in _tabs)
+      / sum(t["rows_true"] for t in _tabs) < 1.0)
+check("lesson23 every total difference is exactly the missed rows",
+      all(t["difference"] == t["missed_amount"] for t in _tabs)
+      and any(t["difference"] > 0 for t in _tabs))
+check("extractwire main runs clean", ew.main([]) == 0 and ew.main(["--show"]) == 0)
 
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
