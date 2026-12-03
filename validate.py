@@ -1,4 +1,4 @@
-"""Course 15 validator — foundation + Lessons 7, 11 and 15 (25 checks).
+"""Course 15 validator — foundation + Lessons 7, 11, 15 and 19 (30 checks).
 
 Run from the repo root:  python3 validate.py
 Exit code 0 and 'OVERALL: PASS' mean every check passed.
@@ -93,6 +93,20 @@ check("lesson15 deskew pays on skewed; enhancement does not pay on faded",
       _rp["skewed"]["after"] < _rp["skewed"]["before"] * 0.5
       and _rp["faded"]["after"] >= _rp["faded"]["before"])
 check("ocrbench main runs clean", ob.main([]) == 0 and ob.main(["--show"]) == 0)
+
+import lesson19.routelab as rl
+
+_rr = rl.run(d.GOLDEN)
+check("lesson19 seam recall lands in the honest band (0.4-0.7)",
+      0.4 < _rr["stats"]["recall"] < 0.7)
+check("lesson19 seam precision at least 0.70",
+      _rr["stats"]["precision"] >= 0.70)
+check("lesson19 matrix accounts for every golden document plus fragments",
+      _rr["rows"] == 64 + _rr["stats"]["phantom"]
+      and sum(sum(row.values()) for row in _rr["matrix"].values()) == _rr["rows"])
+check("lesson19 confusions concentrate in the named partner pairs",
+      all(rl.PARTNER[t] == d for _, t, d in _rr["heavy"]))
+check("routelab main runs clean", rl.main([]) == 0 and rl.main(["--show"]) == 0)
 
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
