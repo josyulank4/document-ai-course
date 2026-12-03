@@ -136,6 +136,36 @@ check("lesson23 every total difference is exactly the missed rows",
       and any(t["difference"] > 0 for t in _tabs))
 check("extractwire main runs clean", ew.main([]) == 0 and ew.main(["--show"]) == 0)
 
+import lesson27.rulecheck as rc
+
+_rc = rc.check_all(d.GOLDEN)
+_judged = _rc["judged"]
+check("lesson27 checker judges exactly the delivered 32",
+      len(_judged) == 32 and _rc["delivered"] == 32
+      and _rc["total"] - _rc["delivered"] == 32)
+_verdicts = {v: sum(1 for j in _judged if j["verdict"] == v)
+             for v in ("file", "route", "hold", "reject")}
+check("lesson27 verdicts cover the judged set, rejection heaviest",
+      sum(_verdicts.values()) == 32
+      and _verdicts["reject"] > _verdicts["hold"]
+      > _verdicts["route"] == _verdicts["file"] == 2)
+_firings = {r["name"]: sum(1 for j in _judged if r in j["fired"])
+            for r in rc.RULES}
+check("lesson27 required-fields fires most, totals-agree least",
+      _firings["required-fields"] == max(_firings.values())
+      and _firings["totals-agree"] == min(_firings.values()))
+_coll = [j for j in _judged if j["collision"]]
+check("lesson27 collisions logged and settled both ways",
+      len(_coll) == 24
+      and any(j["settled_by"] == "rank" for j in _coll)
+      and any(j["settled_by"] == "strictness" for j in _coll))
+check("lesson27 field-bar fires often and decides nothing",
+      _firings["field-bar"] > 10
+      and not any(j["winner"] is not None
+                  and j["winner"]["name"] == "field-bar"
+                  for j in _judged))
+check("rulecheck main runs clean", rc.main([]) == 0 and rc.main(["--show"]) == 0)
+
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
 sys.exit(0 if failures == 0 else 1)
