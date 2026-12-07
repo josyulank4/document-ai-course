@@ -1,4 +1,4 @@
-"""Course 15 validator — foundation + Lessons 7, 11, 15, 19 and 23 (36 checks).
+"""Course 15 validator — foundation + Lessons 7, 11, 15, 19, 23, 27, 31 and 35.
 
 Run from the repo root:  python3 validate.py
 Exit code 0 and 'OVERALL: PASS' mean every check passed.
@@ -192,6 +192,35 @@ check("lesson31 layout doubt routes whole documents to a human",
       and all(x["routed"] == (x["confidence"] < ll.LAYOUT_BAR)
               for x in _ll["docs"]))
 check("layoutlab main runs clean", ll.main([]) == 0 and ll.main(["--show"]) == 0)
+
+
+import lesson35.reviewfit as rf
+
+_rf = rf.score_all(d.GOLDEN)
+_fit = rf.fit_thresholds(_rf)
+_naive = rf.route(_rf, 0.85, 0.60)
+_cal = rf.calibration(_rf)
+check("lesson35 reviewfit scores the 32 delivered documents",
+      len(_rf) == 32
+      and all(0.0 <= r["score"] <= 1.0 for r in _rf))
+check("lesson35 ground truth splits 22 sound / 10 flawed",
+      sum(1 for r in _rf if r["sound"]) == 22
+      and sum(1 for r in _rf if not r["sound"]) == 10)
+check("lesson35 fitted borders are bar 0.95, floor 0.50",
+      _fit["bar"] == 0.95 and _fit["floor"] == 0.50)
+check("lesson35 fitted policy files 1 with zero wrong filings",
+      _fit["filed"] == 1 and _fit["wrong"] == 0
+      and _fit["presented"] == 1)
+check("lesson35 fitted cost beats the naive round bar and review-all",
+      _fit["cost"] == 190 and _naive["cost"] == 418
+      and _fit["cost"] < len(_rf) * rf.REVIEW_COST)
+check("lesson35 must-review documents are reviewed under the fit",
+      _fit["reviewed"] == 30
+      and sum(1 for r in _rf if r["must_review"]) == 7)
+check("lesson35 calibration mass sits at 0.90-0.95, sound rate 0.739",
+      any(b["lo"] == 0.90 and b["docs"] == 23
+          and abs(b["sound_rate"] - 0.739) < 0.001 for b in _cal))
+check("reviewfit main runs clean", rf.main([]) == 0 and rf.main(["--show"]) == 0)
 
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
