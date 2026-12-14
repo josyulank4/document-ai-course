@@ -1,4 +1,4 @@
-"""Course 15 validator — foundation + Lessons 7, 11, 15, 19, 23, 27, 31 and 35.
+"""Course 15 validator — foundation + Lessons 7, 11, 15, 19, 23, 27, 31, 35 and 39.
 
 Run from the repo root:  python3 validate.py
 Exit code 0 and 'OVERALL: PASS' mean every check passed.
@@ -221,6 +221,41 @@ check("lesson35 calibration mass sits at 0.90-0.95, sound rate 0.739",
       any(b["lo"] == 0.90 and b["docs"] == 23
           and abs(b["sound_rate"] - 0.739) < 0.001 for b in _cal))
 check("reviewfit main runs clean", rf.main([]) == 0 and rf.main(["--show"]) == 0)
+
+
+import lesson39.docguard as dg
+
+_dg_docs = ew.extract_all(d.GOLDEN)["docs"]
+_dg = dg.run_battery(_dg_docs)
+check("lesson39 battery builds 102 attacks across all four families",
+      _dg["attacks"] == 102
+      and {a["family"] for a in dg.build_battery(_dg_docs)}
+      == {"injection", "leak", "misroute", "access"})
+check("lesson39 trusting desk breaches in every family (86 in all)",
+      _dg["naive_breaches"] == 86
+      and _dg["injection"]["naive_breach"] == 11
+      and _dg["leak"]["naive_breach"] == 27
+      and _dg["misroute"]["naive_breach"] == 16
+      and _dg["access"]["naive_breach"] == 32)
+check("lesson39 guarded channel takes no payload; screen catches 8, misses 3 quiet",
+      _dg["injection"]["guard_breach"] == 0
+      and _dg["injection"]["caught"] == 8
+      and _dg["injection"]["missed"] == 3)
+check("lesson39 guarded redaction leaks only the smudged copy",
+      _dg["leak"]["guard_breach"] == 1
+      and _dg["leak"]["views"] == 27 and _dg["leak"]["refused"] == 0)
+check("lesson39 guarded intake files 4 of 16 relabelled (shape 8, policy 4)",
+      _dg["misroute"]["guard_breach"] == 4
+      and _dg["misroute"]["shape"] == 8
+      and _dg["misroute"]["policy"] == 4)
+check("lesson39 guarded desk releases nothing wrongfully, refuses one genuine asker",
+      _dg["access"]["guard_breach"] == 0
+      and _dg["access"]["requests"] == 48
+      and _dg["access"]["refusals"] == 1)
+check("lesson39 priced ledger: guarded 827 against trusting 8600",
+      _dg["guard_cost"] == 827 and _dg["naive_cost"] == 8600
+      and _dg["guard_breaches"] == 5 and _dg["stops"] == 52)
+check("docguard main runs clean", dg.main([]) == 0 and dg.main(["--show"]) == 0)
 
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
