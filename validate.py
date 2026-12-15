@@ -1,4 +1,4 @@
-"""Course 15 validator — foundation + Lessons 7, 11, 15, 19, 23, 27, 31, 35, 39 and 43.
+"""Course 15 validator — foundation + Lessons 7, 11, 15, 19, 23, 27, 31, 35, 39, 43 and 50.
 
 Run from the repo root:  python3 validate.py
 Exit code 0 and 'OVERALL: PASS' mean every check passed.
@@ -285,6 +285,42 @@ check("lesson43 weak spots printed: engineered dearer on claim_form, purchase_or
       _cp["dearer"] == {"claim_form": 76, "purchase_order": 26,
                         "identity_pack": 22})
 check("costpage main runs clean", cp.main([]) == 0 and cp.main(["--show"]) == 0)
+
+import lesson50.docstack as ds
+
+_ds_run, _ds_checks = ds.control_checks()
+check("lesson50 stack gates the golden 64 as Lesson 11 built them (16/16/4/28, 32 delivered)",
+      _ds_run["stages"] == {"capture": 16, "classify": 16,
+                            "validate": 4, "filed": 28}
+      and _ds_run["delivered"] == 32)
+check("lesson50 control reproduces every baseline line (10 checks, all MATCH)",
+      len(_ds_checks) == 10 and all(c[3] for c in _ds_checks))
+check("lesson50 route at the frozen borders reproduces the fitted outcome (1/30/1, 0 wrong, cost 190)",
+      (_ds_run["route"]["filed"], _ds_run["route"]["reviewed"],
+       _ds_run["route"]["presented"], _ds_run["route"]["wrong"],
+       _ds_run["route"]["cost"]) == (1, 30, 1, 0, 190)
+      and ds.FITTED_BAR == 0.95 and ds.FITTED_FLOOR == 0.50)
+check("lesson50 stack ledger at the frozen borders equals Lesson 43's own (976 / 941)",
+      _ds_run["ledger"]["template"]["total"] == 976
+      and _ds_run["ledger"]["engineered"]["total"] == 941
+      and _ds_run["ledger"]["dearer"] == {"claim_form": 76,
+                                          "purchase_order": 26,
+                                          "identity_pack": 22})
+check("lesson50 rules judge the delivered 32 inside the stack (reject 20, hold 8, route 2, file 2)",
+      _ds_run["verdicts"] == {"file": 2, "route": 2, "hold": 8,
+                              "reject": 20})
+check("lesson50 guard works the golden line: 32 screened, no stops, no leaks, no refused views",
+      _ds_run["guard"]["screened"] == 32
+      and _ds_run["guard"]["stops"] == 0
+      and _ds_run["guard"]["leaks"] == 0
+      and _ds_run["guard"]["views_refused"] == 0
+      and _ds_run["guard"]["views_released"] == 32)
+check("lesson50 delivered accuracy on golden: 173/186 = 0.930, floor 0.600 beside the mean",
+      _ds_run["accuracy"]["overall"]["correct"] == 173
+      and _ds_run["accuracy"]["overall"]["present"] == 186
+      and abs(_ds_run["accuracy"]["overall"]["accuracy"] - 0.930) < 0.001
+      and abs(_ds_run["accuracy"]["floor"] - 0.600) < 0.001)
+check("docstack main runs clean", ds.main([]) == 0 and ds.main(["--show"]) == 0)
 
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
