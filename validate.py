@@ -1,4 +1,4 @@
-"""Course 15 validator — foundation + Lessons 7, 11, 15, 19, 23, 27, 31, 35 and 39.
+"""Course 15 validator — foundation + Lessons 7, 11, 15, 19, 23, 27, 31, 35, 39 and 43.
 
 Run from the repo root:  python3 validate.py
 Exit code 0 and 'OVERALL: PASS' mean every check passed.
@@ -256,6 +256,35 @@ check("lesson39 priced ledger: guarded 827 against trusting 8600",
       _dg["guard_cost"] == 827 and _dg["naive_cost"] == 8600
       and _dg["guard_breaches"] == 5 and _dg["stops"] == 52)
 check("docguard main runs clean", dg.main([]) == 0 and dg.main(["--show"]) == 0)
+
+
+import lesson43.costpage as cp
+
+_cp_rows = rf.score_all(d.GOLDEN)
+_cp = cp.summarise(cp.build_ledger(_cp_rows))
+check("lesson43 ledger costs the 32 delivered documents, 74 pages",
+      _cp["documents"] == 32 and _cp["pages"] == 74)
+check("lesson43 page layer: template dump 74, engineered repairs 185",
+      _cp["template"]["pages"] == 74 and _cp["engineered"]["pages"] == 185)
+check("lesson43 processing layer: engineered dearer per document (160 vs 96)",
+      _cp["template"]["processing"] == 96
+      and _cp["engineered"]["processing"] == 160)
+check("lesson43 decision layer: engineered pays the fitted 190, template none",
+      _cp["engineered"]["decisions"] == 190
+      and _cp["template"]["decisions"] == 0
+      and _cp["decisions"] == {"file": 1, "review": 30, "present": 1})
+check("lesson43 loss layer: template files 10 flawed wrongly for 400, engineered none",
+      _cp["template"]["loss"] == 400 and _cp["wrong_template"] == 10
+      and _cp["engineered"]["loss"] == 0 and _cp["wrong_engineered"] == 0)
+check("lesson43 storage layer: 406 under both desks, the fixed layer",
+      _cp["template"]["storage"] == 406
+      and _cp["engineered"]["storage"] == 406)
+check("lesson43 totals: engineered 941 undercuts template 976 only via the loss layer",
+      _cp["template"]["total"] == 976 and _cp["engineered"]["total"] == 941)
+check("lesson43 weak spots printed: engineered dearer on claim_form, purchase_order, identity_pack",
+      _cp["dearer"] == {"claim_form": 76, "purchase_order": 26,
+                        "identity_pack": 22})
+check("costpage main runs clean", cp.main([]) == 0 and cp.main(["--show"]) == 0)
 
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
