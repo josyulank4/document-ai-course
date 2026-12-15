@@ -1,4 +1,4 @@
-"""Course 15 validator — foundation + Lessons 7, 11, 15, 19, 23, 27, 31, 35, 39, 43 and 50.
+"""Course 15 validator — foundation + Lessons 7, 11, 15, 19, 23, 27, 31, 35, 39, 43, 50 and 51.
 
 Run from the repo root:  python3 validate.py
 Exit code 0 and 'OVERALL: PASS' mean every check passed.
@@ -321,6 +321,47 @@ check("lesson50 delivered accuracy on golden: 173/186 = 0.930, floor 0.600 besid
       and abs(_ds_run["accuracy"]["overall"]["accuracy"] - 0.930) < 0.001
       and abs(_ds_run["accuracy"]["floor"] - 0.600) < 0.001)
 check("docstack main runs clean", ds.main([]) == 0 and ds.main(["--show"]) == 0)
+
+import lesson50.exam as ex
+
+_ex = ds.run_stack(d.HELD_BACK)
+_ex_naive = rf.route(_ex["rows"], 0.85, 0.60)
+_ex_verdict, _ex_rules = ex.readiness(True, _ex)
+check("lesson51 exam gates the held-back 32 (8 refused, 8 routed, 2 queued, 14 filed; 16 delivered)",
+      _ex["stages"] == {"capture": 8, "classify": 8,
+                        "validate": 2, "filed": 14}
+      and _ex["delivered"] == 16 and _ex["cases"] == 32)
+check("lesson51 exam delivered accuracy 94/101 = 0.931; new types bank_statement 0.974, shipping_note 0.861",
+      _ex["accuracy"]["overall"]["correct"] == 94
+      and _ex["accuracy"]["overall"]["present"] == 101
+      and abs(_ex["accuracy"]["by_type"]["bank_statement"]["accuracy"] - 0.974) < 0.001
+      and abs(_ex["accuracy"]["by_type"]["shipping_note"]["accuracy"] - 0.861) < 0.001
+      and abs(_ex["accuracy"]["by_type"]["identity_pack"]["accuracy"] - 0.962) < 0.001)
+check("lesson51 floor printed beside the mean: weakest delivered document (doc-091) read at 0.250",
+      abs(_ex["accuracy"]["floor"] - 0.250) < 0.001
+      and ex.wrong_filings(_ex) == [])
+check("lesson51 routing at the frozen borders on unrehearsed ground: files 0, reviews 16, cost 96, zero wrong",
+      (_ex["route"]["filed"], _ex["route"]["reviewed"],
+       _ex["route"]["presented"], _ex["route"]["wrong"],
+       _ex["route"]["cost"]) == (0, 16, 0, 0, 96)
+      and _ex_naive["cost"] == 126 and _ex_naive["wrong"] == 2)
+check("lesson51 exam ledger: engineered 533 undercuts template 536 only via the loss layer (200 vs 0)",
+      _ex["ledger"]["template"]["total"] == 536
+      and _ex["ledger"]["engineered"]["total"] == 533
+      and _ex["ledger"]["template"]["loss"] == 200
+      and _ex["ledger"]["engineered"]["loss"] == 0
+      and _ex["ledger"]["dearer"] == {"bank_statement": 41,
+                                      "identity_pack": 4})
+check("lesson51 guard works the exam line: 16 screened, no leaks, no refused views",
+      _ex["guard"]["screened"] == 16
+      and _ex["guard"]["leaks"] == 0
+      and _ex["guard"]["views_refused"] == 0)
+check("lesson51 readiness verdict READY, read from the three declared rules, all passing",
+      _ex_verdict == "READY" and len(_ex_rules) == 3
+      and all(r[1] for r in _ex_rules))
+check("lesson51 the exam spends the set but never moves it: fingerprint still pinned after the runs",
+      d.fingerprint() == FINGERPRINT)
+check("exam main runs clean", ex.main([]) == 0 and ex.main(["--show"]) == 0)
 
 print(f"CHECKS {checks}, FAILURES {failures}")
 print("OVERALL:", "PASS" if failures == 0 else "FAIL")
